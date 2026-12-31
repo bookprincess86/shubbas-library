@@ -1,0 +1,14 @@
+{
+  "name": "Shubba's Library",
+  "short_name": "Shubba's Library",
+  "description": "A gothic reading and audiobook tracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#100c12",
+  "theme_color": "#120d14",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}
