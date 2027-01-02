@@ -54,7 +54,7 @@ jobs:
           if count != 1:
               raise SystemExit('Could not locate baseYear in Android tracker')
           html, count = re.subn(
-              r"challengeEl\\.value=[^;]+;statsEl\\.value=[^;]+;",
+              r"challengeEl\.value=[^;]+;statsEl\.value=[^;]+;",
               "challengeEl.value=String(baseYear);statsEl.value=String(baseYear);",
               html,
               count=1
