@@ -53,14 +53,10 @@ jobs:
           html, count = re.subn(r"let baseYear=[^,;]+", "let baseYear=new Date().getFullYear()", html, count=1)
           if count != 1:
               raise SystemExit('Could not locate baseYear in Android tracker')
-          html, count = re.subn(
-              r"challengeEl\.value=[^;]+;statsEl\.value=[^;]+;",
-              "challengeEl.value=String(baseYear);statsEl.value=String(baseYear);",
-              html,
-              count=1
-          )
-          if count != 1:
-              raise SystemExit('Could not locate both Insights selector defaults in Android tracker')
+          html, challenge_count = re.subn(r"challengeEl\.value=[^;]+;", "challengeEl.value=String(baseYear);", html, count=1)
+          html, stats_count = re.subn(r"statsEl\.value=[^;]+;", "statsEl.value=String(baseYear);", html, count=1)
+          if challenge_count != 1 or stats_count != 1:
+              raise SystemExit(f'Could not locate Insights selector defaults (challenge={challenge_count}, stats={stats_count})')
           target.write_text(html, encoding='utf-8')
           print(f'Patched {target}: both Insights selectors now default to the current year')
           PY
