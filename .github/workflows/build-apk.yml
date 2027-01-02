@@ -27,7 +27,7 @@ jobs:
           test -f tracker.html
           test -f buildsrc/ShubbasLibraryAndroid/app/src/main/assets/index.html
           cp tracker.html buildsrc/ShubbasLibraryAndroid/app/src/main/assets/index.html
-          grep -q 'challengeYear.value=opts.includes(previousChallengeYear)?previousChallengeYear:\x272027\x27' buildsrc/ShubbasLibraryAndroid/app/src/main/assets/index.html
+          grep -q 'challengeYear.value=opts.includes(previousChallengeYear)?previousChallengeYear:' buildsrc/ShubbasLibraryAndroid/app/src/main/assets/index.html
 
       - name: Set up Java
         uses: actions/setup-java@v4
