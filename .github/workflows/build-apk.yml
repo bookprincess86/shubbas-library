@@ -40,32 +40,29 @@ jobs:
           print(f'Using clean package identity in {target}')
           PY
 
-      - name: Fix Android challenge year default
+      - name: Set Insights year selectors to the current year
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           files = list(Path('buildsrc').rglob('index.html'))
           if not files:
               raise SystemExit('Android index.html not found')
           target = files[0]
           html = target.read_text(encoding='utf-8')
-          old = "challengeEl.value=String(savedGoals.activeYear||challengeDefault)"
-          new = "challengeEl.value=String(challengeDefault)"
-          if old not in html:
-              raise SystemExit('Expected saved-year initialisation not found; refusing to build an unpatched APK')
-          html = html.replace(old, new, 1)
-          year_old = "let baseYear=2027"
-          year_new = "let baseYear=new Date().getFullYear()"
-          if year_old not in html:
-              raise SystemExit('Expected previous hard-coded year default not found; refusing to build an unverified current-year APK')
-          html = html.replace(year_old, year_new, 1)
-          old_defaults = "challengeEl.value=opts.includes(previousChallengeYear)?previousChallengeYear:'2027';statsEl.value=opts.includes(previousStatsYear)?previousStatsYear:'2027';"
-          new_defaults = "challengeEl.value=String(baseYear);statsEl.value=String(baseYear);"
-          if old_defaults not in html:
-              raise SystemExit('Expected insights selector defaults not found; refusing to build an APK without automatic current-year selection')
-          html = html.replace(old_defaults, new_defaults, 1)
+          html, count = re.subn(r"let baseYear=[^,;]+", "let baseYear=new Date().getFullYear()", html, count=1)
+          if count != 1:
+              raise SystemExit('Could not locate baseYear in Android tracker')
+          html, count = re.subn(
+              r"challengeEl\\.value=opts\\.includes\\(previousChallengeYear\\)\\?previousChallengeYear:'[^']+';statsEl\\.value=opts\\.includes\\(previousStatsYear\\)\\?previousStatsYear:'[^']+';",
+              "challengeEl.value=String(baseYear);statsEl.value=String(baseYear);",
+              html,
+              count=1
+          )
+          if count != 1:
+              raise SystemExit('Could not locate both Insights selector defaults in Android tracker')
           target.write_text(html, encoding='utf-8')
-          print(f'Patched {target}: both Insights year selectors automatically select the current year')
+          print(f'Patched {target}: both Insights selectors now default to the current year')
           PY
 
       - name: Set visible Android version
