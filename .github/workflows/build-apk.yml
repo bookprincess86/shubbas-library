@@ -53,8 +53,14 @@ jobs:
           new = "challengeEl.value=String(challengeDefault)"
           if old not in html:
               raise SystemExit('Expected saved-year initialisation not found; refusing to build an unpatched APK')
-          target.write_text(html.replace(old, new, 1), encoding='utf-8')
-          print(f'Patched {target}: ignore stale saved challenge year on first launch')
+          html = html.replace(old, new, 1)
+          year_old = "let baseYear=new Date().getFullYear()"
+          year_new = "let baseYear=2027"
+          if year_old not in html:
+              raise SystemExit('Expected device-year default not found; refusing to build an unpinned 2027 APK')
+          html = html.replace(year_old, year_new, 1)
+          target.write_text(html, encoding='utf-8')
+          print(f'Patched {target}: pin Android tracker year defaults to 2027 and ignore stale saved challenge year')
           PY
 
       - name: Locate Android web assets
