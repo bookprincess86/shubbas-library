@@ -33,7 +33,7 @@ jobs:
           target = files[0]
           source = target.read_text(encoding='utf-8')
           pattern = r'(applicationId\s*(?:=\s*)?["\'])[^"\']+(["\'])'
-          updated, count = re.subn(pattern, r'\1com.shubbas.library.install2027\2', source, count=1)
+          updated, count = re.subn(pattern, r'\1com.shubbas.library.install2027v19\2', source, count=1)
           if count != 1:
               raise SystemExit(f'Could not safely set applicationId in {target}')
           target.write_text(updated, encoding='utf-8')
@@ -54,13 +54,34 @@ jobs:
           if old not in html:
               raise SystemExit('Expected saved-year initialisation not found; refusing to build an unpatched APK')
           html = html.replace(old, new, 1)
-          year_old = "let baseYear=new Date().getFullYear()"
-          year_new = "let baseYear=2027"
+          year_old = "let baseYear=2027"
+          year_new = "let baseYear=new Date().getFullYear()"
           if year_old not in html:
-              raise SystemExit('Expected device-year default not found; refusing to build an unpinned 2027 APK')
+              raise SystemExit('Expected previous hard-coded year default not found; refusing to build an unverified current-year APK')
           html = html.replace(year_old, year_new, 1)
+          old_defaults = "challengeEl.value=opts.includes(previousChallengeYear)?previousChallengeYear:'2027';statsEl.value=opts.includes(previousStatsYear)?previousStatsYear:'2027';"
+          new_defaults = "challengeEl.value=String(baseYear);statsEl.value=String(baseYear);"
+          if old_defaults not in html:
+              raise SystemExit('Expected insights selector defaults not found; refusing to build an APK without automatic current-year selection')
+          html = html.replace(old_defaults, new_defaults, 1)
           target.write_text(html, encoding='utf-8')
-          print(f'Patched {target}: pin Android tracker year defaults to 2027 and ignore stale saved challenge year')
+          print(f'Patched {target}: both Insights year selectors automatically select the current year')
+          PY
+
+      - name: Set visible Android version
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          files = list(Path('buildsrc').rglob('app/build.gradle')) + list(Path('buildsrc').rglob('app/build.gradle.kts'))
+          target = files[0]
+          source = target.read_text(encoding='utf-8')
+          source, c1 = re.subn(r"versionCode\\s+\\d+", "versionCode 19", source, count=1)
+          source, c2 = re.subn(r"versionName\\s+['\\\"][^'\\\"]+['\\\"]", "versionName '2027.19'", source, count=1)
+          if c1 != 1 or c2 != 1:
+              raise SystemExit('Could not safely set Android versionCode/versionName')
+          target.write_text(source, encoding='utf-8')
+          print('Set Android version to 2027.19 (19)')
           PY
 
       - name: Locate Android web assets
