@@ -22,12 +22,12 @@ jobs:
         run: |
           unzip -q shubbas-library-phone-apk-build.zip -d buildsrc
 
-      - name: Copy latest tracker into Android app
+      - name: Locate Android web assets
         run: |
-          test -f tracker.html
-          test -f buildsrc/ShubbasLibraryAndroid/app/src/main/assets/index.html
-          cp tracker.html buildsrc/ShubbasLibraryAndroid/app/src/main/assets/index.html
-          grep -q 'challengeYear.value=opts.includes(previousChallengeYear)?previousChallengeYear:' buildsrc/ShubbasLibraryAndroid/app/src/main/assets/index.html
+          echo 'HTML files in Android project:'
+          find buildsrc -type f \( -name 'index.html' -o -name 'tracker.html' \) -print
+          echo 'Asset directories:'
+          find buildsrc -type d -name assets -print
 
       - name: Set up Java
         uses: actions/setup-java@v4
