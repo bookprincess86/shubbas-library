@@ -22,6 +22,24 @@ jobs:
         run: |
           unzip -q shubbas-library-phone-apk-build.zip -d buildsrc
 
+      - name: Set a fresh Android package identity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          files = list(Path('buildsrc').rglob('app/build.gradle')) + list(Path('buildsrc').rglob('app/build.gradle.kts'))
+          if not files:
+              raise SystemExit('Android app Gradle file not found')
+          target = files[0]
+          source = target.read_text(encoding='utf-8')
+          pattern = r'(applicationId\s*(?:=\s*)?["\'])[^"\']+(["\'])'
+          updated, count = re.subn(pattern, r'\1com.shubbas.library.install2027\2', source, count=1)
+          if count != 1:
+              raise SystemExit(f'Could not safely set applicationId in {target}')
+          target.write_text(updated, encoding='utf-8')
+          print(f'Using clean package identity in {target}')
+          PY
+
       - name: Fix Android challenge year default
         run: |
           python3 - <<'PY'
