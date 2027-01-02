@@ -33,7 +33,7 @@ jobs:
           target = files[0]
           source = target.read_text(encoding='utf-8')
           pattern = r'(applicationId\s*(?:=\s*)?["\'])[^"\']+(["\'])'
-          updated, count = re.subn(pattern, r'\1com.shubbas.library.install2027v20\2', source, count=1)
+          updated, count = re.subn(pattern, r'\1com.shubbas.library.install2027v21\2', source, count=1)
           if count != 1:
               raise SystemExit(f'Could not safely set applicationId in {target}')
           target.write_text(updated, encoding='utf-8')
@@ -66,12 +66,12 @@ jobs:
           files = list(Path('buildsrc').rglob('app/build.gradle')) + list(Path('buildsrc').rglob('app/build.gradle.kts'))
           target = files[0]
           source = target.read_text(encoding='utf-8')
-          source, c1 = re.subn(r"versionCode\s+\d+", "versionCode 20", source, count=1)
-          source, c2 = re.subn(r"versionName\s+['\"][^'\"]+['\"]", "versionName '2027.20'", source, count=1)
+          source, c1 = re.subn(r"versionCode\s+\d+", "versionCode 21", source, count=1)
+          source, c2 = re.subn(r"versionName\s+['\"][^'\"]+['\"]", "versionName '2027.21'", source, count=1)
           if c1 != 1 or c2 != 1:
               raise SystemExit('Could not safely set Android versionCode/versionName')
           target.write_text(source, encoding='utf-8')
-          print('Set Android version to 2027.19 (19)')
+          print('Set Android version to 2027.21 (21)')
           PY
 
       - name: Locate Android web assets
