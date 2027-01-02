@@ -76,8 +76,8 @@ jobs:
           files = list(Path('buildsrc').rglob('app/build.gradle')) + list(Path('buildsrc').rglob('app/build.gradle.kts'))
           target = files[0]
           source = target.read_text(encoding='utf-8')
-          source, c1 = re.subn(r"versionCode\\s+\\d+", "versionCode 19", source, count=1)
-          source, c2 = re.subn(r"versionName\\s+['\\\"][^'\\\"]+['\\\"]", "versionName '2027.19'", source, count=1)
+          source, c1 = re.subn(r"versionCode\s+\d+", "versionCode 19", source, count=1)
+          source, c2 = re.subn(r"versionName\s+['\"][^'\"]+['\"]", "versionName '2027.19'", source, count=1)
           if c1 != 1 or c2 != 1:
               raise SystemExit('Could not safely set Android versionCode/versionName')
           target.write_text(source, encoding='utf-8')
